@@ -90,7 +90,7 @@ Planned checks listed for validation (execution status unverified):
 
 ## Assumptions & Limitations
 
-* **Synthetic data only:** Distributions, timestamps, acuity flags, and durations are generated synthetically and not reflect actual hospital operations.
+* **Synthetic data only:** Distributions, timestamps, acuity flags, and durations are generated synthetically and do not reflect actual hospital operations.
 * **No ED-to-inpatient join:** `ed_visits` does not link directly to `admissions` in v0.1 (`ed_flag` approximates origin).
 * **Approximate percentiles in SQLite:** Percentiles such as P90 are approximated in SQLite and have not been benchmarked or verified here.
 * **Unverified execution & checks:** Query runtime behavior, join/slicing assumptions, Python script parameters, `hospital.db` state, and validation check outcomes remain unverified until tested directly.
