@@ -1,4 +1,103 @@
 # Hospital BI
-Sample project for Urban Level 1 Trauma Center
+Sample project for Urban Level 1 Trauma Center  
+**Hospital BI SQL Pack (v0.1)**
 
-<h1>Hospital BI SQL Pack (v0.1)</h1> <h2>Context</h2> <h3>Purpose</h3> <p>A small, synthetic hospital dataset and SQL query pack to demonstrate BI/analytics skills for hospital operations.</p> <h3>Organization flavor</h3> <p>Modeled on publicly available information about a private urban Level 1 Trauma Center: Level 1 Trauma Center, safety‑net payer mix, ~60k ED visits/year, teaching hospital.</p> <h3>Data ethics</h3> <p>Fully synthetic; no PHI.</p> <h2>Data Model (CSV in /data)</h2> <p><strong>admissions.csv</strong><br> admission_id, patient_id, admit_dt, discharge_dt, admit_src, discharge_disp, payer, ed_flag, ward, race_ethnicity, trauma_flag</p> <p><strong>diag.csv</strong><br> encounter_id, admission_id, icd10, primary_flag</p> <p><strong>ed_visits.csv</strong><br> visit_id, patient_id, arrival_ts, triage_level, door_to_doc_min, dispo, stroke_alert, stemi_alert, language</p> <p><strong>providers.csv</strong><br> provider_id, dept, specialty, npi</p> <h2>Relationships</h2> <p>admissions 1–* diag (via admission_id)<br> ed_visits is independent (no direct FK to admissions in v0.1)<br> providers is a small reference table (not joined in v0.1 KPIs)</p> <h2>Tech Stack</h2> <p><strong>Engine:</strong> SQLite (tested with DB Browser for SQLite). Can be ported to SQL Server with minor syntax edits.<br> <strong>Optional visualization:</strong> Excel/Power Query or Power BI for a one‑page KPI mock.</p> <h2>Setup</h2> <p>1) Create hospital.db in the project root.<br> 2) Run /sql/01_create_tables.sql.<br> 3) Import CSVs from /data into matching tables.<br> 4) Open /sql/10_queries.sql and run queries 01–10.</p> <h2>KPIs (queries in /sql/10_queries.sql)</h2> <p>01. Admissions by day/week — volume trend for capacity planning.<br> 02. Average Length of Stay (LOS) — excludes active admissions.<br> 03. 30‑day readmissions (all‑cause) — subset by payer as needed.<br> 04. Top primary diagnoses — case mix overview.<br> 05. Discharge disposition mix — post‑acute flow/mortality proxy.<br> 06. ED LWBS rate — access/throughput pressure.<br> 07. ED Door‑to‑Doc avg and P90 (approx) — timeliness/bottlenecks.<br> 08. Payer mix distribution — safety‑net profile/revenue planning.<br> 09. Equity slice: Door‑to‑Doc by ward or race_ethnicity (aggregate).<br> 10. KPI assemble — single‑row combined signals.</p> <h2>Validation Checklist</h2> <p>Row counts; LOS spot checks; readmission logic; null handling; ED sanity.</p> <h2>Assumptions & Limitations</h2> <p>Synthetic distributions; no ED→inpatient join (ed_flag approximates origin); percentiles approximated in SQLite.</p> <h2>Project Structure</h2> <p>/data, /sql, /artifacts (optional), README.md, validation_checklist.md</p> <h2>Power BI Mock (optional)</h2> <p>Single page 16:9 (1280×720) at 100% zoom; Date (Between) and Dispo slicers; four KPI cards; Payer Mix matrix; Admissions trend line.</p> <h2>Interview Prompt</h2> <p>“I built a small, hospital‑flavored synthetic dataset … and wrote 10 SQL queries … plus a validation checklist and a simple Power BI mock.”</p> <h2>Sources</h2> <p><ul><li>Academic Medical Center Public Operational Metrics (Annual ED Vol / Trauma Center Metrics Baseline)</li><li>AHA Metropolitan Anchor Hospital Case Study Series</li></ul></p> <h2>License</h2> <p>MIT for code/queries; data is fictional and free to use.</p>
+> **Synthetic Data & Verification Notice:** All records in this project are synthetic placeholders with no protected health information (PHI) or real patient/hospital data. While repository file paths below reflect the file tree visible in screenshots, the contents and execution results of the SQL queries, Python data generator, Power BI workbook, and validation checks have **not** been independently inspected or verified here; run and inspect them in your own environment before relying on outputs.
+
+## Context
+
+### Purpose
+A small, synthetic hospital dataset, SQL query pack, and BI artifact set intended to prototype and demonstrate BI/analytics workflows for hospital operations.
+
+### Organization Flavor
+Modeled conceptually on publicly available information about a private urban Level 1 Trauma Center (Level 1 Trauma Center profile, safety-net payer mix, ~60k ED visits/year baseline reference, teaching hospital context). Actual numbers in synthetic files may not match real-world distributions.
+
+### Data Ethics
+Fully synthetic; no PHI. Do not treat synthetic figures as clinical benchmarks or actual hospital performance.
+
+## Repository Structure
+
+* `/data`
+  * Core source tables: `admissions.csv`, `diag.csv`, `ed_visits.csv`, `providers.csv`
+  * Query runner outputs: `kpi_runner_export.csv`, `kpi_runner_export_summary.xlsx`
+* `/queries`
+  * `01_create_tables.sql` — DDL table definitions
+  * `10_queries.sql` — 10 operational KPI queries
+  * `kpi_runner.sql` — combined/runner query script (verify exact purpose and output target)
+* `/scripts`
+  * `generate_hospital_data.py` — Python script for generating synthetic hospital CSV data (verify CLI arguments, dependencies, and seed logic before running)
+* `/source docs`
+  * `Discharge by Noon Checklist.docx` (confirm any additional files in `/source docs`)
+* `/artifacts`
+  * Power BI & visual deliverables: `HospitalBI.pbix`, `HospitalBI.pdf`, `PBIX_demo.png`
+  * Project documentation & governance: `Hospital BI README.docx`, `RACI_Matrix_Overview.docx`, `RACI_Matrix_With_Descriptions.xlsx`
+  * Snapshot KPI exports: `kpi_90days.csv`, `kpi_alltime.csv`
+* Root files (confirm exact presence/status at repo root): `README.md`, `README.html`, `validation_checklist.md`, `hospital.db`, `Power BI Data Analysis - Urban Trauma Center.docx`, `.gitattributes`
+
+## Data Model (Core CSVs in `/data`)
+
+* `admissions.csv`: `admission_id`, `patient_id`, `admit_dt`, `discharge_dt`, `admit_src`, `discharge_disp`, `payer`, `ed_flag`, `ward`, `race_ethnicity`, `trauma_flag`
+* `diag.csv`: `encounter_id`, `admission_id`, `icd10`, `primary_flag`
+* `ed_visits.csv`: `visit_id`, `patient_id`, `arrival_ts`, `triage_level`, `door_to_doc_min`, `dispo`, `stroke_alert`, `stemi_alert`, `language`
+* `providers.csv`: `provider_id`, `dept`, `specialty`, `npi`
+
+### Relationships (As Documented; Confirm Against `01_create_tables.sql`)
+* `admissions` 1–* `diag` (via `admission_id`)
+* `ed_visits` is independent (no direct foreign key to `admissions` in v0.1)
+* `providers` is a small reference table (not joined in v0.1 KPIs)
+
+## Tech Stack
+* **Database Engine:** SQLite (referenced with DB Browser for SQLite; SQL Server portability is unverified without testing dialect differences).
+* **Data Generation:** Python (`/scripts/generate_hospital_data.py` — confirm Python version and required packages).
+* **Visualization & Reporting:** Power BI (`HospitalBI.pbix`) and Excel (`kpi_runner_export_summary.xlsx`, `RACI_Matrix_With_Descriptions.xlsx`).
+
+## Setup & Usage
+
+1. *(Optional)* Regenerate synthetic CSVs using `/scripts/generate_hospital_data.py` (inspect the script first to confirm output paths and whether it overwrites `/data/*.csv`).
+2. Use the root `hospital.db` file if present, or create a new `hospital.db` in the project root.
+3. Run `/queries/01_create_tables.sql` to create or reset tables (verify column names and types match `/data/*.csv`).
+4. Import the four core CSVs (`admissions.csv`, `diag.csv`, `ed_visits.csv`, `providers.csv`) from `/data` into matching tables (confirm header handling, date/timestamp formats, and `NULL` values during import).
+5. Open `/queries/10_queries.sql` (and/or `/queries/kpi_runner.sql`) and execute queries `01`–`10` (inspect results; query logic and edge cases are unverified here).
+
+## KPIs (Documented for `/queries/10_queries.sql` — Logic Unverified)
+
+1. **Admissions by day/week** — volume trend for capacity planning.
+2. **Average Length of Stay (LOS)** — excludes active admissions.
+3. **30-day readmissions (all-cause)** — subset by payer as needed.
+4. **Top primary diagnoses** — case mix overview.
+5. **Discharge disposition mix** — post-acute flow/mortality proxy.
+6. **ED LWBS rate** — access/throughput pressure.
+7. **ED Door-to-Doc avg and P90 (approx)** — timeliness/bottlenecks.
+8. **Payer mix distribution** — safety-net profile/revenue planning.
+9. **Equity slice: Door-to-Doc by ward or race_ethnicity (aggregate)** — confirm how `door_to_doc_min` (`ed_visits`) relates to `ward` or `race_ethnicity` (`admissions`) in the SQL, since `ed_visits` has no direct foreign key to `admissions` in v0.1.
+10. **KPI assemble** — single-row combined signals.
+
+## Validation Checklist (`validation_checklist.md` — Status Unconfirmed)
+
+Planned checks listed for validation (execution status unverified):
+* Row counts
+* LOS spot checks
+* Readmission logic
+* Null handling
+* ED sanity
+
+## Artifacts, Source Docs & Power BI Mock
+
+* **Power BI file & visual exports (`/artifacts`):** `HospitalBI.pbix`, `HospitalBI.pdf`, and `PBIX_demo.png` (single-page 16:9 layout at 1280×720; Date and Dispo slicers; four KPI cards; Payer Mix matrix; Admissions trend line).
+* **Project governance & documentation (`/artifacts` & root):** `RACI_Matrix_Overview.docx`, `RACI_Matrix_With_Descriptions.xlsx`, `Hospital BI README.docx`, and `Power BI Data Analysis - Urban Trauma Center.docx`.
+* **Source reference material (`/source docs`):** `Discharge by Noon Checklist.docx` (confirm full folder contents).
+* **Pre-generated KPI snapshots (`/artifacts` & `/data`):** `kpi_90days.csv`, `kpi_alltime.csv`, `kpi_runner_export.csv`, and `kpi_runner_export_summary.xlsx`.
+
+## Assumptions & Limitations
+
+* **Synthetic data only:** Distributions, timestamps, acuity flags, and durations are generated synthetically and not reflect actual hospital operations.
+* **No ED-to-inpatient join:** `ed_visits` does not link directly to `admissions` in v0.1 (`ed_flag` approximates origin).
+* **Approximate percentiles in SQLite:** Percentiles such as P90 are approximated in SQLite and have not been benchmarked or verified here.
+* **Unverified execution & checks:** Query runtime behavior, join/slicing assumptions, Python script parameters, `hospital.db` state, and validation check outcomes remain unverified until tested directly.
+
+## Sources
+* Academic Medical Center Public Operational Metrics (Annual ED Vol / Trauma Center Metrics Baseline)
+* AHA Metropolitan Anchor Hospital Case Study Series
+
+## License
+MIT for code/queries; data is fictional and free to use.
